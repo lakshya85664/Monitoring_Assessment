@@ -1,0 +1,208 @@
+{
+    "project": "Monitoring Assessment",
+    "scenarios": [
+        {
+            "task_id": "EVIDENCE-NORMAL",
+            "mode": "normal",
+            "final_state": "completed",
+            "alerts": [],
+            "recovery_actions": [],
+            "workflow_trace": [
+                {
+                    "event": "delegation",
+                    "task_id": "EVIDENCE-NORMAL",
+                    "detail": "coordinator delegated task to worker"
+                },
+                {
+                    "event": "progress",
+                    "task_id": "EVIDENCE-NORMAL",
+                    "status": "running",
+                    "detail": "started"
+                },
+                {
+                    "event": "progress",
+                    "task_id": "EVIDENCE-NORMAL",
+                    "status": "running",
+                    "detail": "50%"
+                },
+                {
+                    "event": "completed",
+                    "task_id": "EVIDENCE-NORMAL",
+                    "status": "completed",
+                    "detail": "done"
+                }
+            ]
+        },
+        {
+            "task_id": "EVIDENCE-FAILURE",
+            "mode": "failure",
+            "final_state": "failed",
+            "alerts": [
+                {
+                    "event": "alert",
+                    "status": "failed",
+                    "detail": "worker error"
+                }
+            ],
+            "recovery_actions": [
+                {
+                    "task_id": "EVIDENCE-FAILURE",
+                    "action": "retry",
+                    "reason": "worker error",
+                    "alert_status": "failed"
+                }
+            ],
+            "workflow_trace": [
+                {
+                    "event": "delegation",
+                    "task_id": "EVIDENCE-FAILURE",
+                    "detail": "coordinator delegated task to worker"
+                },
+                {
+                    "event": "progress",
+                    "task_id": "EVIDENCE-FAILURE",
+                    "status": "running",
+                    "detail": "started"
+                },
+                {
+                    "event": "failed",
+                    "task_id": "EVIDENCE-FAILURE",
+                    "status": "failed",
+                    "detail": "worker error"
+                },
+                {
+                    "event": "recovery",
+                    "task_id": "EVIDENCE-FAILURE",
+                    "action": "retry",
+                    "reason": "worker error"
+                }
+            ]
+        },
+        {
+            "task_id": "EVIDENCE-TIMEOUT",
+            "mode": "timeout",
+            "final_state": "completed",
+            "alerts": [
+                {
+                    "event": "alert",
+                    "status": "timeout",
+                    "detail": "no heartbeat"
+                }
+            ],
+            "recovery_actions": [
+                {
+                    "task_id": "EVIDENCE-TIMEOUT",
+                    "action": "reassign",
+                    "worker": "backup-worker",
+                    "reason": "original worker timed out",
+                    "alert_status": "timeout"
+                }
+            ],
+            "workflow_trace": [
+                {
+                    "event": "delegation",
+                    "task_id": "EVIDENCE-TIMEOUT",
+                    "detail": "coordinator delegated task to worker"
+                },
+                {
+                    "event": "progress",
+                    "task_id": "EVIDENCE-TIMEOUT",
+                    "status": "running",
+                    "detail": "started"
+                },
+                {
+                    "event": "timeout",
+                    "task_id": "EVIDENCE-TIMEOUT",
+                    "status": "timeout",
+                    "detail": "no heartbeat"
+                },
+                {
+                    "event": "reassignment",
+                    "task_id": "EVIDENCE-TIMEOUT",
+                    "worker": "backup-worker",
+                    "detail": "task reassigned after timeout"
+                },
+                {
+                    "event": "progress",
+                    "task_id": "EVIDENCE-TIMEOUT",
+                    "status": "running",
+                    "detail": "started",
+                    "worker": "backup-worker"
+                },
+                {
+                    "event": "progress",
+                    "task_id": "EVIDENCE-TIMEOUT",
+                    "status": "running",
+                    "detail": "50%",
+                    "worker": "backup-worker"
+                },
+                {
+                    "event": "completed",
+                    "task_id": "EVIDENCE-TIMEOUT",
+                    "status": "completed",
+                    "detail": "done",
+                    "worker": "backup-worker"
+                }
+            ]
+        },
+        {
+            "task_id": "EVIDENCE-CONFLICT",
+            "mode": "conflict",
+            "final_state": "conflict",
+            "alerts": [
+                {
+                    "event": "alert",
+                    "status": "conflict",
+                    "detail": "contradictory signal: timeout"
+                }
+            ],
+            "recovery_actions": [
+                {
+                    "task_id": "EVIDENCE-CONFLICT",
+                    "action": "review",
+                    "reason": "contradictory signal: timeout",
+                    "alert_status": "conflict"
+                }
+            ],
+            "workflow_trace": [
+                {
+                    "event": "delegation",
+                    "task_id": "EVIDENCE-CONFLICT",
+                    "detail": "coordinator delegated task to worker"
+                },
+                {
+                    "event": "progress",
+                    "task_id": "EVIDENCE-CONFLICT",
+                    "status": "running",
+                    "detail": "started"
+                },
+                {
+                    "event": "completed",
+                    "task_id": "EVIDENCE-CONFLICT",
+                    "status": "completed",
+                    "detail": "done"
+                },
+                {
+                    "event": "timeout",
+                    "task_id": "EVIDENCE-CONFLICT",
+                    "status": "timeout",
+                    "detail": "late timeout signal"
+                },
+                {
+                    "event": "recovery",
+                    "task_id": "EVIDENCE-CONFLICT",
+                    "action": "review",
+                    "reason": "contradictory signal: timeout"
+                }
+            ]
+        }
+    ],
+    "heartbeat": {
+        "task_id": "EVIDENCE-HEARTBEAT",
+        "heartbeat_received": true,
+        "heartbeat_status": "alive",
+        "missing_heartbeat_detected": true,
+        "alert_status": "timeout",
+        "final_state": "timeout"
+    }
+}
